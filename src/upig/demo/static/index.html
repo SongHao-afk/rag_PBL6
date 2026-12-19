@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U-PIG KB1 — Hỏi đáp an ninh mạng (demo)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #667085; --line: #e4e7ec;
+    --accent: #2f5bd3; --accent-soft: #e8eefc; --warn: #b54708; --warn-soft: #fef0e6; --ok: #027a48;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 20px; }
+  header h1 { margin: 0; font-size: 17px; }
+  #status { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  #status.bad { color: var(--warn); }
+  main { max-width: 920px; margin: 0 auto; padding: 16px 16px 190px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+  .examples button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; color: var(--text); }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .msg { margin: 14px 0; }
+  .user .bubble { background: var(--accent); color: #fff; margin-left: auto; max-width: 75%; border-radius: 14px 14px 4px 14px; padding: 9px 14px; width: fit-content; white-space: pre-wrap; }
+  .bot .bubble { background: var(--panel); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 14px 16px; }
+  .bot ol { margin: 0 0 4px; padding-left: 22px; }
+  .bot li { margin: 6px 0; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 0 6px; margin-left: 4px; cursor: pointer; text-decoration: none; }
+  .note { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 14px; }
+  .sources { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .sources h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .src { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+  .src.uncited { opacity: .6; }
+  .src.flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .src .head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .src .cid { font-weight: 700; color: var(--accent); }
+  .src .title { font-weight: 600; }
+  .src .sec { color: var(--muted); font-size: 13px; }
+  .src .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .src a { color: var(--accent); font-size: 13px; }
+  .src details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .src pre { white-space: pre-wrap; font: 13px/1.5 ui-monospace, Consolas, monospace; background: var(--bg); padding: 8px; border-radius: 6px; margin: 6px 0 0; max-height: 280px; overflow: auto; }
+  .info { margin-top: 10px; color: var(--muted); font-size: 12px; }
+  .info .issues { color: var(--warn); }
+  .thinking { color: var(--muted); font-style: italic; }
+  .error { color: var(--warn); }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 10px 16px 12px; }
+  .composer { max-width: 920px; margin: 0 auto; }
+  .row { display: flex; gap: 8px; }
+  textarea { flex: 1; resize: none; height: 64px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  #send { background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 0 20px; font-weight: 600; cursor: pointer; }
+  #send:disabled { opacity: .5; cursor: wait; }
+  .opts { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .opts select { font: inherit; font-size: 13px; padding: 2px 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>U-PIG KB1 — Hỏi đáp an ninh mạng <span style="font-weight:400;color:var(--muted)">(demo RAG local)</span></h1>
+  <div id="status">Đang kết nối server…</div>
+</header>
+
+<main>
+  <div class="examples" id="examples"></div>
+  <div id="chat"></div>
+</main>
+
+<footer>
+  <div class="composer">
+    <div class="row">
+      <textarea id="q" placeholder="Nhập câu hỏi (tiếng Việt hoặc tiếng Anh). Enter để gửi, Shift+Enter xuống dòng."></textarea>
+      <button id="send">Gửi</button>
+    </div>
+    <div class="opts">
+      <label>Model <select id="model"></select></label>
+      <label><input type="checkbox" id="rerank" checked> Rerank</label>
+      <label>Số đoạn tài liệu <select id="topk"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+      <label>Truy xuất <select id="mode"><option value="hybrid" selected>hybrid</option><option value="dense">dense</option><option value="sparse">sparse</option></select></label>
+    </div>
+  </div>
+</footer>
+
+<script>
+const EXAMPLES = [
+  "Typosquatting là gì và kẻ tấn công dùng nó thế nào?",
+  "Trang đăng nhập giả mạo đánh cắp mật khẩu người dùng như thế nào?",
+  "What is credential harvesting through fake login pages?",
+  "Clickjacking là gì và phòng chống ra sao?",
+  "How does an adversary-in-the-middle phishing kit bypass MFA?",
+  "Cách làm bánh kem socola?"
+];
+const $ = (id) => document.getElementById(id);
+const chat = $("chat");
+let msgCounter = 0;
+
+function el(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else e.setAttribute(k, v);
+  }
+  if (text !== undefined) e.textContent = text;   // always textContent: answers and documents are untrusted
+  return e;
+}
+
+async function loadStatus() {
+  try {
+    const r = await fetch("/api/health");
+    const h = await r.json();
+    const sel = $("model");
+    sel.innerHTML = "";
+    const models = h.models.length ? h.models : [h.default_model];
+    for (const m of models) {
+      const o = el("option", { value: m }, m);
+      if (m === h.default_model) o.selected = true;
+      sel.appendChild(o);
+    }
+    $("rerank").disabled = !h.reranker;
+    if (!h.reranker) $("rerank").checked = false;
+    const s = $("status");
+    if (!h.ollama_ok) {
+      s.textContent = "Không kết nối được Ollama — hãy mở Ollama rồi tải lại trang.";
+      s.className = "bad";
+    } else if (!h.default_model_installed) {
+      s.textContent = `Ollama chưa có model ${h.default_model}. Chạy: ollama pull ${h.default_model}`;
+      s.className = "bad";
+    } else {
+      s.textContent = `${h.chunks} đoạn tài liệu KB1 · embedding ${h.embedding_model} trên ${h.device}` +
+        (h.reranker ? ` · reranker bật` : ` · không rerank`) + ` · LLM qua Ollama`;
+      s.className = "";
+    }
+  } catch (e) {
+    $("status").textContent = "Không kết nối được server demo.";
+    $("status").className = "bad";
+  }
+}
+
+function addUser(text) {
+  const m = el("div", { class: "msg user" });
+  m.appendChild(el("div", { class: "bubble" }, text));
+  chat.appendChild(m);
+}
+
+function addBotPlaceholder() {
+  const m = el("div", { class: "msg bot" });
+  const b = el("div", { class: "bubble" });
+  b.appendChild(el("div", { class: "thinking" }, "Đang truy xuất tài liệu và tạo câu trả lời… (LLM chạy local nên có thể mất 10–40 giây)"));
+  m.appendChild(b);
+  chat.appendChild(m);
+  m.scrollIntoView({ behavior: "smooth", block: "end" });
+  return b;
+}
+
+function renderAnswer(bubble, data) {
+  const id = ++msgCounter;
+  bubble.innerHTML = "";
+  const a = data.answer;
+  if (a.insufficient) {
+    bubble.appendChild(el("div", { class: "note" },
+      "Không tìm thấy tài liệu đủ liên quan trong knowledge base để trả lời câu hỏi này (hệ thống không để LLM tự bịa)."));
+  }
+  if (a.fallback) {
+    bubble.appendChild(el("div", { class: "note" },
+      "LLM không tạo được câu trả lời có trích dẫn hợp lệ — dưới đây là đoạn tài liệu liên quan nhất."));
+  }
+  if (a.points.length) {
+    const ol = el("ol");
+    for (const p of a.points) {
+      const li = el("li");
+      li.appendChild(document.createTextNode(p.text));
+      for (const s of p.sources) {
+        const chip = el("a", { class: "chip", href: `#src-${id}-${s}`, title: "Xem nguồn" }, s);
+        chip.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          const t = document.getElementById(`src-${id}-${s}`);
+          if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 1500); }
+        });
+        li.appendChild(chip);
+      }
+      ol.appendChild(li);
+    }
+    bubble.appendChild(ol);
+  }
+  if (data.sources.length) {
+    const box = el("div", { class: "sources" });
+    box.appendChild(el("h4", {}, "Nguồn tài liệu được truy xuất"));
+    for (const s of data.sources) {
+      const card = el("div", { class: "src" + (s.cited ? "" : " uncited"), id: `src-${id}-${s.cid}` });
+      const head = el("div", { class: "head" });
+      head.appendChild(el("span", { class: "cid" }, `[${s.cid}]`));
+      head.appendChild(el("span", { class: "title" }, s.title));
+      if (s.section) head.appendChild(el("span", { class: "sec" }, "— " + s.section));
+      card.appendChild(head);
+      const scores = [];
+      if (s.rerank !== null) scores.push(`rerank ${s.rerank.toFixed(3)}`);
+      if (s.dense !== null) scores.push(`dense ${s.dense.toFixed(3)}`);
+      if (!s.cited) scores.push("không được trích trong câu trả lời");
+      card.appendChild(el("div", { class: "meta" }, scores.join(" · ")));
+      if (/^https:\/\//.test(s.url)) {
+        const link = el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.url);
+        card.appendChild(link);
+      }
+      const det = el("details");
+      det.appendChild(el("summary", {}, "Xem đoạn tài liệu gốc"));
+      det.appendChild(el("pre", {}, s.text));
+      card.appendChild(det);
+      box.appendChild(card);
+    }
+    bubble.appendChild(box);
+  }
+  const info = el("div", { class: "info" });
+  const parts = [];
+  parts.push(`truy xuất ${data.retrieval.mode}${data.retrieval.reranked ? " + rerank" : ""}`);
+  parts.push(`dense cao nhất ${data.retrieval.best_dense.toFixed(2)}`);
+  if (data.retrieval.queries.length > 1) parts.push(`truy vấn: ${data.retrieval.queries.map(q => "“" + q + "”").join(" / ")}`);
+  if (data.llm) parts.push(`${data.llm.model}: ${data.llm.output_tokens} token, ${data.llm.seconds}s (${data.llm.tokens_per_s} tok/s)`);
+  parts.push(`tổng ${(data.total_ms / 1000).toFixed(1)}s`);
+  info.appendChild(el("div", {}, parts.join(" · ")));
+  if (a.issues.length) info.appendChild(el("div", { class: "issues" }, "Bộ kiểm tra: " + a.issues.join("; ")));
+  bubble.appendChild(info);
+}
+
+async function send() {
+  const text = $("q").value.trim();
+  if (!text) return;
+  $("q").value = "";
+  $("send").disabled = true;
+  addUser(text);
+  const bubble = addBotPlaceholder();
+  try {
+    const r = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: text, model: $("model").value || null, rerank: $("rerank").checked,
+        top_k: parseInt($("topk").value, 10), mode: $("mode").value
+      })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || `HTTP ${r.status}`);
+    renderAnswer(bubble, data);
+  } catch (e) {
+    bubble.innerHTML = "";
+    bubble.appendChild(el("div", { class: "error" }, "Lỗi: " + e.message));
+  } finally {
+    $("send").disabled = false;
+    $("q").focus();
+    bubble.parentElement.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+for (const q of EXAMPLES) {
+  const b = el("button", { type: "button" }, q);
+  b.addEventListener("click", () => { $("q").value = q; $("q").focus(); });
+  $("examples").appendChild(b);
+}
+$("send").addEventListener("click", send);
+$("q").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!$("send").disabled) send(); }
+});
+loadStatus();
+</script>
+</body>
+</html>

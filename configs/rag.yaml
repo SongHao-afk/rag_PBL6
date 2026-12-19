@@ -1,0 +1,19 @@
+# RAG indexing configuration (KB1 cybersecurity).
+# Read by scripts/index_kb.py and upig.rag.chunking.load_rag_config.
+
+chunking:
+  target_words: 300     # pieces of long sections and packed short sections aim for this size
+  max_words: 400        # a whole section up to this size is kept as one chunk (never cut)
+  min_words: 60         # sections shorter than this are packed with their neighbours (same document)
+  overlap_words: 50     # overlap between consecutive pieces of ONE long section (never across sections)
+
+# Documents the collector kept through keyword matching that are off-topic for *website*
+# phishing explanations. They stay in data/processed (raw collection is untouched) and are only
+# left out of the index. Reviewed by hand on 2026-12-13; reason recorded for each.
+exclude_doc_ids:
+  "attack:T1001.003": "C2 traffic disguised as legitimate protocols; network-level, not web phishing"
+  "attack:T1098.002": "post-compromise mailbox delegate permissions (persistence), not a phishing page signal"
+  "attack:T1134.001": "Windows access-token impersonation (privilege escalation)"
+  "attack:T1134.003": "Windows access-token creation/impersonation (privilege escalation)"
+  "attack:T1667": "email bombing (message flooding), not credential phishing"
+  "capec:544": "counterfeit supplier organisations in the supply chain, not phishing websites"

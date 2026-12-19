@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC TEST FIXTURE - structure of CAPEC schema 3, invented content -->
+<Attack_Pattern_Catalog xmlns="http://capec.mitre.org/capec-3" xmlns:xhtml="http://www.w3.org/1999/xhtml" Name="CAPEC" Version="9.9" Date="2025-01-01">
+  <Attack_Patterns>
+    <Attack_Pattern ID="98" Name="Phishing" Abstraction="Standard" Status="Draft">
+      <Description>A social engineering technique where an attacker masquerades as a legitimate entity.</Description>
+      <Extended_Description><xhtml:p>First paragraph.</xhtml:p><xhtml:p>Second paragraph.</xhtml:p></Extended_Description>
+      <Likelihood_Of_Attack>High</Likelihood_Of_Attack>
+      <Typical_Severity>Very High</Typical_Severity>
+      <Related_Attack_Patterns><Related_Attack_Pattern Nature="ChildOf" CAPEC_ID="407"/></Related_Attack_Patterns>
+      <Execution_Flow>
+        <Attack_Step><Step>1</Step><Phase>Explore</Phase><Description>[Obtain domain] Register a lookalike domain.</Description>
+          <Technique>Register a typosquatted domain.</Technique></Attack_Step>
+        <Attack_Step><Step>2</Step><Phase>Exploit</Phase><Description>[Send lure] Send the victim a link.</Description></Attack_Step>
+      </Execution_Flow>
+      <Prerequisites><Prerequisite>A target that trusts email.</Prerequisite></Prerequisites>
+      <Consequences><Consequence><Scope>Confidentiality</Scope><Impact>Read Data</Impact></Consequence></Consequences>
+      <Mitigations><Mitigation>Do not follow links in unsolicited email.</Mitigation></Mitigations>
+      <Example_Instances><Example>A user receives a fake bank email.</Example></Example_Instances>
+      <Related_Weaknesses><Related_Weakness CWE_ID="451"/></Related_Weaknesses>
+      <Taxonomy_Mappings>
+        <Taxonomy_Mapping Taxonomy_Name="ATTACK"><Entry_ID>1566.002</Entry_ID><Entry_Name>Phishing: Spearphishing Link</Entry_Name></Taxonomy_Mapping>
+        <Taxonomy_Mapping Taxonomy_Name="WASC"><Entry_ID>42</Entry_ID></Taxonomy_Mapping>
+      </Taxonomy_Mappings>
+      <Content_History>
+        <Submission><Submission_Date>2014-06-23</Submission_Date></Submission>
+        <Modification><Modification_Date>2019-04-04</Modification_Date></Modification>
+        <Modification><Modification_Date>2022-09-29</Modification_Date></Modification>
+      </Content_History>
+    </Attack_Pattern>
+    <Attack_Pattern ID="630" Name="TypoSquatting" Abstraction="Detailed" Status="Draft">
+      <Description>An adversary registers a domain name with one character different than a trusted domain.</Description>
+    </Attack_Pattern>
+    <Attack_Pattern ID="500" Name="Old Phishing Thing" Abstraction="Detailed" Status="Deprecated">
+      <Description>phishing phishing</Description>
+    </Attack_Pattern>
+    <Attack_Pattern ID="100" Name="Overflow Buffers" Abstraction="Standard" Status="Stable">
+      <Description>Buffer overflow attacks target improper memory handling.</Description>
+    </Attack_Pattern>
+    <Attack_Pattern ID="627" Name="Counterfeit GPS Signals" Abstraction="Standard" Status="Draft">
+      <Description>An adversary spoofs GPS signals.</Description>
+    </Attack_Pattern>
+  </Attack_Patterns>
+</Attack_Pattern_Catalog>

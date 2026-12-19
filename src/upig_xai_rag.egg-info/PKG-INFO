@@ -1,0 +1,6 @@
+Metadata-Version: 2.4
+Name: upig-xai-rag
+Version: 0.1.0
+Summary: U-PIG v5-XAI: explainable multimodal graph phishing detection with evidence-driven RAG and an LLM explainer
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown

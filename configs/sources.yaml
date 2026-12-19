@@ -1,0 +1,135 @@
+# U-PIG knowledge-base sources (KB1 = cyber, KB3 = cti) and reputation feeds.
+# Every URL below was checked to resolve for an honestly identified client (User-Agent from
+# UPIG_HTTP_USER_AGENT) on 2026-12-13. Sources that refuse automated clients are NOT worked
+# around: they are recorded as "blocked" and supported through manual drop-in (type: manual).
+# Build:  python scripts/build_kb.py {cyber,cti,reputation,all} [--offline] [--sources a,b] [--limit N]
+
+cyber:
+  - name: mitre_attack
+    type: mitre_attack_stix
+    url: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json
+    # Curated phishing-relevant techniques ("X*" = technique and all its sub-techniques).
+    allowlist: [T1566*, T1598*, T1534, T1583.001, T1583.008, T1584.001, T1585*, T1586*, T1608.004, T1608.005,
+                T1204.001, T1056.003, T1557, T1539, T1550.004, T1606.001, T1606.002, T1528, T1111, T1621,
+                T1036, T1036.005, T1684*, T1189, T1102, T1078.004, T1564.008, T1659, T1683.001]
+    keyword_filter: true
+    min_keyword_score: 3      # name hit = 3, +1 per distinct phishing keyword in the description
+
+  - name: capec
+    type: capec_xml
+    url: https://capec.mitre.org/data/xml/capec_latest.xml
+    allowlist: [98, 163, 164, 89, 103, 141, 142, 148, 151, 154, 173, 194, 195, 222, 407, 416, 543, 600, 611,
+                630, 631, 632, 633, 656, 701]
+    keyword_filter: true
+    exclude: [157, 384, 389, 667]   # keyword hits unrelated to web phishing (sniffing, API MitM, Bluetooth)
+
+  - name: owasp
+    type: owasp_cheatsheets
+    cheatsheets:
+      - Authentication_Cheat_Sheet
+      - Multifactor_Authentication_Cheat_Sheet
+      - Credential_Stuffing_Prevention_Cheat_Sheet
+      - Forgot_Password_Cheat_Sheet
+      - Session_Management_Cheat_Sheet
+      - Unvalidated_Redirects_and_Forwards_Cheat_Sheet
+      - Clickjacking_Defense_Cheat_Sheet
+      - Content_Security_Policy_Cheat_Sheet
+      - HTML5_Security_Cheat_Sheet
+      - HTTP_Strict_Transport_Security_Cheat_Sheet
+      - Transport_Layer_Security_Cheat_Sheet
+      - Third_Party_Javascript_Management_Cheat_Sheet
+      - Cross-Site_Request_Forgery_Prevention_Cheat_Sheet
+      - Browser_Extension_Vulnerabilities_Cheat_Sheet
+      - OAuth2_Cheat_Sheet
+      - Abuse_Case_Cheat_Sheet
+
+  - name: nist
+    type: nist
+    html_publications:
+      - url: https://pages.nist.gov/800-63-4/sp800-63b.html
+        publication: NIST SP 800-63B-4 Digital Identity Guidelines - Authentication and Authenticator Management
+        short_name: NIST SP 800-63B-4
+        doc_prefix: nist:sp800-63b-4
+    glossary_terms: [phishing, pharming, social_engineering, spoofing, verifier_impersonation, phishing_resistance,
+                     man_in_the_middle_attack, session_hijack_attack, authenticator]
+    pdfs:
+      - url: https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2276.pdf
+        landing_url: https://doi.org/10.6028/NIST.TN.2276
+        doc_id: nist:tn-2276
+        title: "NIST TN 2276: NIST Phish Scale User Guide"
+        tags: [phishing_cues]
+      - url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-177r1.pdf
+        landing_url: https://doi.org/10.6028/NIST.SP.800-177r1
+        doc_id: nist:sp800-177r1
+        title: "NIST SP 800-177 Rev. 1: Trustworthy Email"
+        enabled: false        # email-infrastructure focus (SPF/DKIM/DMARC); enable if email evidence is added
+
+  - name: cisa
+    type: manual
+    # www.cisa.gov answers automated clients with HTTP 403. We make one honest probe per run to
+    # record the status and never retry with a different identity. Save pages manually instead.
+    probe_url: https://www.cisa.gov/
+    license: "U.S. Government work (CISA); public domain in the U.S. unless otherwise marked"
+
+cti:
+  - name: unit42
+    type: rss_feeds
+    publisher: Palo Alto Networks Unit 42
+    feeds:
+      - {url: "https://unit42.paloaltonetworks.com/tag/phishing/feed/", topic_feed: true, pages: 3}
+      - {url: "https://unit42.paloaltonetworks.com/feed/", pages: 2, min_relevance: 3}
+    max_articles: 40
+    min_relevance: 3
+    license: "(c) Palo Alto Networks, Inc. Article text cached for non-commercial research retrieval; cite and link the original."
+
+  - name: microsoft_security_blog
+    type: rss_feeds
+    publisher: Microsoft Security
+    feeds:
+      - {url: "https://www.microsoft.com/en-us/security/blog/tag/phishing/feed/", topic_feed: true, pages: 3}
+      - {url: "https://www.microsoft.com/en-us/security/blog/feed/", pages: 2, min_relevance: 3}
+    max_articles: 40
+    min_relevance: 3
+    # vendor marketing / product announcements carry no threat intelligence
+    exclude_title: "Gartner|Magic Quadrant|Forrester|named a Leader|Tournament|integrates with Microsoft|What.s new in Microsoft"
+    license: "(c) Microsoft Corporation. Article text cached for non-commercial research retrieval; cite and link the original."
+
+  - name: google_threat_intelligence
+    type: rss_feeds
+    publisher: Google Threat Intelligence Group / Mandiant (Google Cloud blog)
+    feeds:
+      # cloud.google.com/blog/topics/threat-intelligence/rss/ now serves an HTML page; the
+      # publisher's feed host for the same topic is cloudblog.withgoogle.com.
+      - {url: "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/", pages: 1}
+    max_articles: 25
+    min_relevance: 4          # general TI feed: require a strong phishing focus
+    license: "(c) Google LLC. Article text cached for non-commercial research retrieval; cite and link the original."
+
+  - name: cti_seeds
+    type: web_seeds
+    doc_prefix: cti:seed
+    seeds:
+      - url: https://www.microsoft.com/en-us/security/blog/2022/07/12/from-cookie-theft-to-bec-attackers-use-aitm-phishing-sites-as-entry-point-to-further-financial-fraud/
+        tags: [microsoft, aitm, credential_harvesting]
+        license: "(c) Microsoft Corporation. Cached for non-commercial research retrieval; cite and link the original."
+      - url: https://www.microsoft.com/en-us/security/blog/2023/03/13/dev-1101-enables-high-volume-aitm-campaigns-with-open-source-phishing-kit/
+        tags: [microsoft, aitm, phishing_kit]
+        license: "(c) Microsoft Corporation. Cached for non-commercial research retrieval; cite and link the original."
+
+  - name: apwg
+    type: apwg_reports
+    index_url: https://apwg.org/trendsreports/
+    latest: 3
+    license: "(c) APWG. Public Phishing Activity Trends Report; cached for research citation with attribution."
+
+  - name: cisa_advisories
+    type: manual
+    license: "U.S. Government work (CISA); public domain in the U.S. unless otherwise marked"
+
+reputation:
+  openphish:
+    enabled: true
+    url: https://openphish.com/feed.txt   # 302 -> raw.githubusercontent.com/openphish/public_feed
+    snapshot: true                        # store mirrors the latest feed (previous rows replaced)
+  phishtank:
+    enabled: true                         # only runs when PHISHTANK_APP_KEY is set

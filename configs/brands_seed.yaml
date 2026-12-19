@@ -1,0 +1,136 @@
+# KB2 — brand seeds for the U-PIG Brand Knowledge Base.
+#
+# Every seed is resolved against Wikidata by scripts/build_brand_kb.py; official domains come
+# ONLY from Wikidata P856 ("official website") of the brand item and of its `related` items,
+# plus `extra_domains` entries that cite a verifiable source_url. Nothing here is a domain list.
+#
+# Fields
+#   id        stable brand_id (lowercase, [a-z0-9_])
+#   name      display name; also the default search term
+#   qid       Wikidata QID, only when certain. Pinned QIDs are still sanity-checked against the
+#             name; a mismatch is logged and the seed falls back to search.
+#   search    optional search term when `name` is ambiguous
+#   kind      expected category, used to sanity-check search candidates' descriptions
+#             (tech, bank, payment, crypto, ecommerce, social, logistics, telecom, streaming,
+#              games, travel, airline, government, utility, software)
+#   lang      search language (en default; vi for Vietnamese brands, en is tried as fallback)
+#   aliases   extra names (merged with Wikidata aliases)
+#   related   related Wikidata items whose P856 domains belong to the same brand
+#   extra_domains  [{domain, source_url}] manual additions; source_url is mandatory
+#
+# Selection: brands most frequently impersonated in phishing according to public reporting
+# (APWG Phishing Activity Trends, vendor "most impersonated brand" reports) and brands targeted
+# by scams reported in Vietnam (banks, e-wallets, carriers, public services). QIDs were reviewed
+# against data/brand/resolution_log.jsonl after the first build; see docs/BRAND_KB.md.
+
+brands:
+  # ------------------------------------------------------------------ global: tech & mail
+  - {id: microsoft, name: Microsoft, qid: Q2283, kind: tech,
+     aliases: [Microsoft 365, Office 365, Outlook, Microsoft account],
+     related: [{name: Outlook.com}, {name: Microsoft 365}, {name: OneDrive}, {name: Microsoft Teams}]}
+  - {id: google, name: Google, qid: Q95, kind: tech,
+     aliases: [Gmail, Google Drive, Google account],
+     related: [{name: Gmail, qid: Q9334}, {name: Google Drive}]}
+  - {id: youtube, name: YouTube, qid: Q866, kind: streaming}
+  - {id: apple, name: Apple, qid: Q312, kind: tech, aliases: [Apple ID, iCloud, App Store],
+     related: [{name: iCloud}]}
+  - {id: amazon, name: Amazon, qid: Q3884, kind: ecommerce, aliases: [Amazon Prime],
+     related: [{name: Amazon Web Services}]}
+  - {id: yahoo, name: Yahoo, qid: Q37093, kind: tech, aliases: [Yahoo Mail]}
+  - {id: aol, name: AOL, kind: tech, search: AOL}
+  - {id: adobe, name: Adobe, qid: Q11463, kind: software, aliases: [Adobe Acrobat, Adobe Sign]}
+  - {id: docusign, name: DocuSign, kind: software}
+  - {id: dropbox, name: Dropbox, kind: software}
+  - {id: wetransfer, name: WeTransfer, kind: software}
+  - {id: zoom, name: Zoom, search: Zoom Video Communications, kind: software}
+  - {id: github, name: GitHub, kind: software}
+  # ------------------------------------------------------------------ global: social & messaging
+  - {id: meta, name: Meta, search: Meta Platforms, qid: Q380, kind: social}
+  - {id: facebook, name: Facebook, qid: Q355, kind: social, aliases: [Messenger],
+     related: [{name: Facebook Messenger}]}
+  - {id: instagram, name: Instagram, qid: Q209330, kind: social}
+  - {id: whatsapp, name: WhatsApp, qid: Q1049511, kind: social}
+  - {id: linkedin, name: LinkedIn, qid: Q213660, kind: social}
+  - {id: twitter, name: Twitter, qid: Q918, kind: social, aliases: [X Corp]}
+  - {id: tiktok, name: TikTok, qid: Q48938223, kind: social}
+  - {id: telegram, name: Telegram, search: Telegram Messenger, kind: social}
+  - {id: discord, name: Discord, kind: social}
+  - {id: snapchat, name: Snapchat, kind: social}
+  # ------------------------------------------------------------------ global: payments & banks
+  - {id: paypal, name: PayPal, qid: Q483959, kind: payment}
+  - {id: venmo, name: Venmo, kind: payment}
+  - {id: visa, name: Visa, search: Visa Inc., kind: payment}
+  - {id: mastercard, name: Mastercard, kind: payment}
+  - {id: amex, name: American Express, kind: payment, aliases: [Amex]}
+  - {id: stripe, name: Stripe, search: Stripe Inc, kind: payment}
+  - {id: chase, name: Chase, search: Chase Bank, kind: bank, aliases: [JPMorgan Chase]}
+  - {id: wells_fargo, name: Wells Fargo, kind: bank}
+  - {id: bank_of_america, name: Bank of America, kind: bank}
+  - {id: citibank, name: Citibank, kind: bank, aliases: [Citi]}
+  - {id: hsbc, name: HSBC, kind: bank}
+  - {id: capital_one, name: Capital One, kind: bank}
+  # ------------------------------------------------------------------ global: crypto
+  - {id: coinbase, name: Coinbase, kind: crypto}
+  - {id: binance, name: Binance, kind: crypto}
+  - {id: metamask, name: MetaMask, kind: crypto}
+  - {id: kraken, name: Kraken, search: Kraken cryptocurrency exchange, kind: crypto}
+  - {id: trust_wallet, name: Trust Wallet, kind: crypto}
+  - {id: ledger, name: Ledger, search: Ledger SAS, kind: crypto}
+  # ------------------------------------------------------------------ global: logistics
+  - {id: dhl, name: DHL, kind: logistics}
+  - {id: fedex, name: FedEx, qid: Q376, kind: logistics}
+  - {id: ups, name: UPS, search: United Parcel Service, qid: Q155026, kind: logistics}
+  - {id: usps, name: USPS, search: United States Postal Service, qid: Q668687, kind: logistics}
+  - {id: royal_mail, name: Royal Mail, kind: logistics}
+  # ------------------------------------------------------------------ global: streaming, games, travel, retail, telecom
+  - {id: netflix, name: Netflix, qid: Q907311, kind: streaming}
+  - {id: spotify, name: Spotify, qid: Q689141, kind: streaming}
+  - {id: disney_plus, name: Disney+, kind: streaming}
+  - {id: steam, name: Steam, search: Steam (service), kind: games}
+  - {id: roblox, name: Roblox, kind: games}
+  - {id: booking, name: Booking.com, kind: travel}
+  - {id: airbnb, name: Airbnb, qid: Q63327, kind: travel}
+  - {id: ebay, name: eBay, qid: Q58024, kind: ecommerce}
+  - {id: aliexpress, name: AliExpress, kind: ecommerce}
+  - {id: walmart, name: Walmart, kind: ecommerce}
+  - {id: att, name: AT&T, qid: Q35476, kind: telecom}
+  - {id: verizon, name: Verizon, search: Verizon Communications, kind: telecom}
+  # ------------------------------------------------------------------ Vietnam: banks
+  - {id: vietcombank, name: Vietcombank, lang: vi, kind: bank, aliases: [VCB]}
+  - {id: vietinbank, name: VietinBank, lang: vi, kind: bank}
+  - {id: bidv, name: BIDV, lang: vi, kind: bank, search: BIDV}
+  - {id: agribank, name: Agribank, lang: vi, kind: bank}
+  - {id: techcombank, name: Techcombank, lang: vi, kind: bank, aliases: [TCB]}
+  - {id: mbbank, name: MB Bank, lang: vi, kind: bank, search: Ngân hàng TMCP Quân đội, aliases: [MBBank]}
+  - {id: acb, name: ACB, lang: vi, kind: bank, search: Ngân hàng TMCP Á Châu}
+  - {id: vpbank, name: VPBank, lang: vi, kind: bank}
+  - {id: tpbank, name: TPBank, lang: vi, kind: bank, search: Ngân hàng TMCP Tiên Phong}
+  - {id: sacombank, name: Sacombank, lang: vi, kind: bank}
+  - {id: hdbank, name: HDBank, lang: vi, kind: bank}
+  - {id: vib, name: VIB, lang: vi, kind: bank, search: Ngân hàng TMCP Quốc tế Việt Nam}
+  - {id: shb, name: SHB, lang: vi, kind: bank, search: Ngân hàng TMCP Sài Gòn – Hà Nội}
+  - {id: eximbank, name: Eximbank, lang: vi, kind: bank, search: Ngân hàng TMCP Xuất Nhập khẩu Việt Nam}
+  - {id: seabank, name: SeABank, lang: vi, kind: bank, search: Ngân hàng TMCP Đông Nam Á}
+  - {id: msb, name: MSB, lang: vi, kind: bank, search: Ngân hàng TMCP Hàng Hải Việt Nam}
+  - {id: lpbank, name: LPBank, lang: vi, kind: bank, search: Ngân hàng TMCP Lộc Phát Việt Nam, aliases: [LienVietPostBank]}
+  # ------------------------------------------------------------------ Vietnam: e-commerce, wallets, apps
+  - {id: shopee, name: Shopee, kind: ecommerce}
+  - {id: lazada, name: Lazada, search: Lazada Group, kind: ecommerce}
+  - {id: tiki, name: Tiki, search: Tiki (company), lang: vi, kind: ecommerce}
+  - {id: momo, name: MoMo, search: MoMo ví điện tử, lang: vi, kind: payment, aliases: [Ví MoMo]}
+  - {id: zalopay, name: ZaloPay, lang: vi, kind: payment}
+  - {id: vnpay, name: VNPAY, lang: vi, kind: payment}
+  - {id: zalo, name: Zalo, lang: vi, kind: social}
+  - {id: grab, name: Grab, search: Grab Holdings, kind: tech}
+  # ------------------------------------------------------------------ Vietnam: telecom, post, airlines, utilities, public services
+  - {id: viettel, name: Viettel, lang: vi, kind: telecom}
+  - {id: vnpt, name: VNPT, lang: vi, kind: telecom, search: Tập đoàn Bưu chính Viễn thông Việt Nam}
+  - {id: mobifone, name: MobiFone, lang: vi, kind: telecom}
+  - {id: vnpost, name: Vietnam Post, lang: vi, kind: logistics, search: Tổng công ty Bưu điện Việt Nam, aliases: [VNPost]}
+  - {id: vietnam_airlines, name: Vietnam Airlines, kind: airline}
+  - {id: vietjet, name: Vietjet Air, kind: airline}
+  - {id: evn, name: EVN, lang: vi, kind: utility, search: Tập đoàn Điện lực Việt Nam}
+  - {id: dichvucong, name: Cổng Dịch vụ công Quốc gia, lang: vi, kind: government, aliases: [Dịch vụ công]}
+  - {id: vneid, name: VNeID, lang: vi, kind: government}
+  - {id: gdt_vn, name: Tổng cục Thuế, lang: vi, kind: government, aliases: [Cục Thuế]}
+  - {id: bhxh_vn, name: Bảo hiểm xã hội Việt Nam, lang: vi, kind: government, aliases: [BHXH]}

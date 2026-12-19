@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC TEST FIXTURE -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>Test Security Blog</title>
+  <link>https://blog.example.test/</link>
+  <item>
+    <title>Kit Abuses Lookalike Login Pages</title>
+    <link>https://blog.example.test/2025/05/kit-lookalike/?utm_source=rss</link>
+    <pubDate>Tue, 06 May 2025 10:00:00 +0000</pubDate>
+    <category>Phishing</category>
+    <description>A phishing kit with credential harvesting and impersonation.</description>
+  </item>
+  <item>
+    <title>Quarterly Earnings Commentary</title>
+    <link>https://blog.example.test/2025/04/earnings/</link>
+    <pubDate>Mon, 07 Apr 2025 10:00:00 +0000</pubDate>
+    <description>Nothing about the topic.</description>
+  </item>
+  <item>
+    <title>Full-text phishing campaign post</title>
+    <link>https://blog.example.test/2025/03/fulltext/</link>
+    <pubDate>Mon, 03 Mar 2025 10:00:00 +0000</pubDate>
+    <description>Business email compromise via lookalike domains.</description>
+    <content:encoded><![CDATA[<h2>Overview</h2><p>This phishing campaign used lookalike domains and fake login pages to steal credentials from finance staff. Victims received business email compromise lures referencing invoices. The pages imitated a well-known brand and collected passwords through a credential harvesting form.</p><h2>Detection</h2><p>Defenders can look for newly registered lookalike domains, mailbox rules created after sign-ins from unusual locations, and session cookies replayed from adversary infrastructure. Mapped to T1566.002 and T1078.004.</p>]]></content:encoded>
+  </item>
+</channel>
+</rss>

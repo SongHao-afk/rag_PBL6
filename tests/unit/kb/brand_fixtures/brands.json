@@ -1,0 +1,19 @@
+[
+  {"brand_id": "paypal", "name": "PayPal", "wikidata_qid": "Q483959",
+   "official_domains": [{"domain": "paypal.com", "source": "test fixture"}, {"domain": "paypal.me", "source": "test fixture"}]},
+  {"brand_id": "apple", "name": "Apple", "aliases": ["Apple Inc.", "iCloud"],
+   "official_domains": [{"domain": "apple.com", "source": "test fixture"}, {"domain": "icloud.com", "source": "test fixture"}]},
+  {"brand_id": "microsoft", "name": "Microsoft", "aliases": ["Office 365", "Outlook"],
+   "official_domains": [{"domain": "microsoft.com", "source": "test fixture"}, {"domain": "live.com", "source": "test fixture"},
+                        {"domain": "office.com", "source": "test fixture"}]},
+  {"brand_id": "google", "name": "Google", "aliases": ["Gmail"],
+   "official_domains": [{"domain": "google.com", "source": "test fixture"}]},
+  {"brand_id": "shopee", "name": "Shopee", "official_domains": [{"domain": "shopee.vn", "source": "test fixture"}]},
+  {"brand_id": "vietcombank", "name": "Vietcombank", "aliases": ["VCB", "Ngân hàng TMCP Ngoại thương Việt Nam"],
+   "official_domains": [{"domain": "vietcombank.com.vn", "source": "test fixture"}]},
+  {"brand_id": "chase", "name": "Chase", "official_domains": [{"domain": "chase.com", "source": "test fixture"}]},
+  {"brand_id": "dhl", "name": "DHL", "official_domains": [{"domain": "dhl.com", "source": "test fixture"}]},
+  {"brand_id": "dichvucong", "name": "Cổng Dịch vụ công Quốc gia",
+   "official_domains": [{"domain": "dichvucong.gov.vn", "source": "test fixture"}, {"domain": "gov.vn", "source": "bad seed: public suffix"}]},
+  {"brand_id": "nodomain", "name": "Zentrabank", "official_domains": []}
+]

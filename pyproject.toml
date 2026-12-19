@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "upig-xai-rag"
+version = "0.1.0"
+description = "U-PIG v5-XAI: explainable multimodal graph phishing detection with evidence-driven RAG and an LLM explainer"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+upig = ["py.typed", "model/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: needs network, downloaded models, a checkpoint or a running Qdrant (deselect with -m 'not integration')",
+    "slow: takes more than a few seconds on CPU",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:torch.*",
+    "ignore:enable_nested_tensor:UserWarning",
+]

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- SYNTHETIC TEST FIXTURE -->
+<html><head><title>Fallback title</title>
+<meta property="og:title" content="Kit Abuses Lookalike Login Pages">
+<meta property="article:published_time" content="2025-05-06T10:00:00+00:00"></head>
+<body>
+<header><nav>Home | Blog | Subscribe</nav></header>
+<div class="share-buttons">Share on social</div>
+<article>
+  <h1>Kit Abuses Lookalike Login Pages</h1>
+  <p>Researchers observed a phishing kit that clones brand login pages and proxies MFA (adversary-in-the-middle). It maps to T1566.002 and T1557.</p>
+  <h2>Infrastructure</h2>
+  <p>The operators registered typosquatted domains and used open redirects on trusted sites.</p>
+  <ul><li>Lookalike domain registration</li><li>Credential harvesting form posting to /collect.php</li></ul>
+  <h3>Hosting</h3>
+  <p>Pages were hosted behind a CDN with bot filtering to evade crawlers.</p>
+  <h2>Mitigations</h2>
+  <p>Use phishing-resistant MFA and monitor for new lookalike domains.</p>
+  <table><tr><th>Indicator</th><th>Type</th></tr><tr><td>login-portal.example</td><td>domain</td></tr></table>
+  <h2>Related articles</h2>
+  <p>Another unrelated post teaser that should be trimmed.</p>
+</article>
+<footer>Copyright footer text</footer>
+</body></html>
