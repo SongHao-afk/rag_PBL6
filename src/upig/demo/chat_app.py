@@ -4,20 +4,25 @@ The server loads the retrieval models once at start-up and keeps them in memory;
 runs retrieval (Qdrant) -> optional reranking -> Qwen via Ollama -> validation. It is a demo for
 manual testing: single user, bound to localhost, requests are processed one at a time.
 
+``POST /api/explain`` resolves U-PIG scan evidence, plans searches and returns citations
+with the original display ids (``upig-rag-request-v2``).
+
 Start it with ``python scripts/run_chat_demo.py``.
 """
 from __future__ import annotations
 
+import hmac
 import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Callable, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+from upig.explain import ExplainRequest, Explainer
 from upig.llm.kb_qa import answer_question, result_to_dict
 from upig.llm.ollama import OllamaClient, OllamaError
 
@@ -61,6 +66,12 @@ class ChatService:
             out["total_ms"] = round((time.perf_counter() - t) * 1000, 1)
             return out
 
+    def explain(self, req: ExplainRequest) -> dict:
+        r = self.retriever
+        explainer = Explainer(r.encoder, r.store, r.reranker, self.llm_factory, self.settings)
+        with self._lock:
+            return explainer.explain(req)
+
     def close(self) -> None:
         if self._closer:
             self._closer()
@@ -91,7 +102,23 @@ def build_service(settings, *, device: str = "auto", rerank: bool = True) -> Cha
                        info=info, closer=store.close)
 
 
-def create_app(service_factory: Callable[[], ChatService]) -> FastAPI:
+LOOPBACK = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
+
+
+def create_app(service_factory: Callable[[], ChatService], api_key: str = "") -> FastAPI:
+    """Other machines must send X-API-Key: ``api_key``, else the service's RAG_API_KEY (.env).
+    Without a key they are refused."""
+
+    def remote_guard(request: Request, x_api_key: str | None = Header(default=None)) -> None:
+        if (request.client.host if request.client else "") in LOOPBACK:
+            return  # this machine (the demo page, the backend on the same computer)
+        svc = getattr(request.app.state, "service", None)
+        key = api_key or getattr(getattr(svc, "settings", None), "rag_api_key", "")
+        if not key:
+            raise HTTPException(403, "Máy khác chỉ gọi được khi máy RAG đặt RAG_API_KEY trong .env")
+        if not x_api_key or not hmac.compare_digest(x_api_key.encode(), key.encode()):
+            raise HTTPException(401, "Thiếu hoặc sai X-API-Key")
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.service = service_factory()
@@ -113,7 +140,7 @@ def create_app(service_factory: Callable[[], ChatService]) -> FastAPI:
         return {**svc.info, "ollama_ok": bool(models), "models": models,
                 "default_model_installed": svc.settings.llm_model in models}
 
-    @app.post("/api/ask")
+    @app.post("/api/ask", dependencies=[Depends(remote_guard)])
     def ask(req: AskRequest) -> dict:
         svc: ChatService = app.state.service
         if not req.question.strip():
@@ -122,5 +149,11 @@ def create_app(service_factory: Callable[[], ChatService]) -> FastAPI:
             return svc.ask(req)
         except OllamaError as e:
             raise HTTPException(503, f"Không gọi được LLM: {e}") from e
+
+    @app.post("/api/explain", dependencies=[Depends(remote_guard)])
+    def explain(req: ExplainRequest) -> dict:
+        """Sources for the signs of one U-PIG scan. LLM problems never fail the call: quotes stay untranslated."""
+        svc: ChatService = app.state.service
+        return svc.explain(req)
 
     return app

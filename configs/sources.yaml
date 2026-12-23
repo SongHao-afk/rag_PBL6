@@ -71,6 +71,72 @@ cyber:
     probe_url: https://www.cisa.gov/
     license: "U.S. Government work (CISA); public domain in the U.S. unless otherwise marked"
 
+  # Advice written for ordinary people, quoted first by /api/explain (USER_SOURCES in explain/pipeline.py).
+  # Approved by the owner of this knowledge base on 2026-12-16.
+  - name: ftc
+    type: web_seeds
+    enabled: true
+    doc_prefix: ftc
+    license: "U.S. Federal Trade Commission; U.S. Government work, attribution requested, no endorsement implied"
+    seeds:
+      - {url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams", tags: [ftc, phishing]}
+      - {url: "https://consumer.ftc.gov/articles/what-know-about-cryptocurrency-scams", tags: [ftc, crypto]}
+      - {url: "https://consumer.ftc.gov/articles/investment-scams", tags: [ftc, investment]}
+      - {url: "https://consumer.ftc.gov/articles/fake-prize-sweepstakes-and-lottery-scams", tags: [ftc, prize]}
+      - {url: "https://consumer.ftc.gov/articles/how-avoid-scam", tags: [ftc, scam_signs]}
+      - {url: "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed", tags: [ftc, recovery]}
+      - {url: "https://consumer.ftc.gov/articles/online-shopping", tags: [ftc, websites]}
+      # Added 2026-12-22 with the owner's approval: verification codes, impostors, fake sites in search results.
+      - {url: "https://consumer.ftc.gov/consumer-alerts/2024/03/whats-verification-code-and-why-would-someone-ask-me-it", tags: [ftc, otp]}
+      - {url: "https://consumer.ftc.gov/consumer-alerts/2024/06/got-call-about-fraud-activity-your-bank-account-it-could-be-scammer", tags: [ftc, otp, recovery]}
+      - {url: "https://consumer.ftc.gov/features/how-avoid-imposter-scams", tags: [ftc, impersonation, recovery]}
+      - {url: "https://consumer.ftc.gov/consumer-alerts/2025/04/online-search-results-good-bad-scammy", tags: [ftc, websites, impersonation]}
+
+  - name: cftc
+    type: web_seeds
+    enabled: true
+    doc_prefix: cftc
+    license: "U.S. Commodity Futures Trading Commission; short quotes with a link to the original page"
+    seeds:
+      - {url: "https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/MessagingApps.html", tags: [cftc, messaging]}
+
+  - name: vn_guides
+    type: web_seeds
+    enabled: true
+    doc_prefix: vn_guides
+    license: "(c) the issuing organization; short quotes with a link to the original document"
+    seeds:
+      - url: https://media.eximbank.com.vn/exim/files/Eximbank-Camnangnhandienvaphongchongluadaotructuyen.pdf
+        title: "Cẩm nang nhận diện & phòng chống lừa đảo trực tuyến (Eximbank)"
+        tags: [vietnam, scam_signs]
+      # Added 2026-12-22 with the owner's approval. Copies hosted by a provincial office and a university: the
+      # issuers' own download links could not be reached (khonggianmang.vn did not resolve).
+      - url: "https://tuphap.hatinh.gov.vn/storage/files/1/5KYNANGPHONGTRANHLDTT_FN-600%20(1).pdf"
+        title: "Kỹ năng nhận diện và phòng chống lừa đảo trực tuyến (Cục An toàn thông tin, 08/2024)"
+        tags: [vietnam, scam_signs, messaging, otp, recovery]
+      - url: "https://ssc.ctu.edu.vn/images/upload/2025hd/Cm_nang_Chung_tay_phng_chng_la_o_Online.pdf"
+        title: "Cẩm nang Chung tay phòng, chống lừa đảo online (Bộ Công an và Google, 2025)"
+        tags: [vietnam, scam_signs, otp, recovery]
+
+  # Crypto wallet advice for the public, added 2026-12-22 with the owner's approval.
+  - name: fcnb
+    type: web_seeds
+    enabled: true
+    doc_prefix: fcnb
+    license: "(c) Financial and Consumer Services Commission of New Brunswick (Canadian Anti-Fraud Centre bulletin); short quotes with a link to the original page"
+    seeds:
+      - {url: "https://fcnb.ca/en/news-alerts/cafc-bulletin-cryptocurrency-wallet-fraud", tags: [crypto, wallet]}
+
+  - name: esma
+    type: web_seeds
+    enabled: true
+    doc_prefix: esma
+    license: "(c) European Securities and Markets Authority; short quotes with a link to the original document"
+    seeds:
+      - url: "https://www.esma.europa.eu/sites/default/files/2026-01/Factsheet_on_crypto_fraud_and_scams_CY_EN.pdf"
+        title: "Crypto frauds & scams: stay alert and protect yourself (ESMA factsheet)"
+        tags: [crypto, wallet, messaging, recovery]
+
 cti:
   - name: unit42
     type: rss_feeds

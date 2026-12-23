@@ -68,7 +68,7 @@
 <footer>
   <div class="composer">
     <div class="row">
-      <textarea id="q" placeholder="Nhập câu hỏi (tiếng Việt hoặc tiếng Anh). Enter để gửi, Shift+Enter xuống dòng."></textarea>
+      <textarea id="q" aria-label="Câu hỏi hoặc mã quét" placeholder="Nhập câu hỏi hoặc dán mã scan_id gồm 32 ký tự để xem XAI và truy vấn RAG."></textarea>
       <button id="send">Gửi</button>
     </div>
     <div class="opts">
@@ -219,6 +219,40 @@ function renderAnswer(bubble, data) {
   bubble.appendChild(info);
 }
 
+function renderScan(bubble, data) {
+  bubble.replaceChildren();
+  for (const note of data.notes) bubble.appendChild(el("div", { class: "note" }, note));
+  if (!data.analysis) return;
+  const { summary, facts } = data.analysis;
+  bubble.appendChild(el("strong", {}, "Kết quả của mô hình v7"));
+  bubble.appendChild(el("div", {}, summary));
+  const queries = el("div", { class: "sources" });
+  queries.appendChild(el("h4", {}, "Truy vấn đã gửi vào BGE-M3"));
+  for (const q of data.queries) {
+    const card = el("div", { class: "src" });
+    card.appendChild(el("div", {}, q.query));
+    const method = { llm: "Qwen viết lại", goal: "Câu hỏi cố định", evidence: "Câu hỏi + chi tiết trang",
+                     vi: "Câu hỏi tiếng Việt" }[q.method] || q.method;
+    card.appendChild(el("div", { class: "meta" }, [method, ...q.evidence.map(k => facts[k])].join(" · ")));
+    queries.appendChild(card);
+  }
+  bubble.appendChild(queries);
+  if (!data.items.length) {
+    bubble.appendChild(el("div", { class: "info" }, "Chưa có câu trích đủ liên quan trong kho tài liệu."));
+  }
+  for (const item of data.items) {
+    const card = el("div", { class: "sources" });
+    card.appendChild(el("h4", {}, "[" + item.id + "] " + item.title));
+    if (item.vi) card.appendChild(el("div", {}, item.vi));
+    card.appendChild(el("blockquote", {}, item.quote));
+    if (item.observed) card.appendChild(el("div", { class: "meta" }, item.observed));
+    if (/^https?:\/\//.test(item.url)) {
+      card.appendChild(el("a", { href: item.url, target: "_blank", rel: "noopener noreferrer" }, "Đọc tài liệu gốc"));
+    }
+    bubble.appendChild(card);
+  }
+}
+
 async function send() {
   const text = $("q").value.trim();
   if (!text) return;
@@ -227,17 +261,19 @@ async function send() {
   addUser(text);
   const bubble = addBotPlaceholder();
   try {
-    const r = await fetch("/api/ask", {
+    const isScan = /^[0-9a-f]{32}$/i.test(text);
+    const r = await fetch(isScan ? "/api/explain" : "/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+      body: JSON.stringify(isScan ? { case_id: text.toLowerCase() } : {
         question: text, model: $("model").value || null, rerank: $("rerank").checked,
         top_k: parseInt($("topk").value, 10), mode: $("mode").value
       })
     });
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || `HTTP ${r.status}`);
-    renderAnswer(bubble, data);
+    if (isScan) renderScan(bubble, data);
+    else renderAnswer(bubble, data);
   } catch (e) {
     bubble.innerHTML = "";
     bubble.appendChild(el("div", { class: "error" }, "Lỗi: " + e.message));

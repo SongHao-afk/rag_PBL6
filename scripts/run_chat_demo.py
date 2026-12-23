@@ -17,7 +17,10 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import sys
+from pathlib import Path
 
+# A copied virtualenv may still point its editable install at a different checkout.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import upig.rag  # noqa: F401  (sets USE_TF=0 before transformers is imported)
 from upig.config import Settings
 

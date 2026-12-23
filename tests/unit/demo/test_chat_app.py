@@ -43,7 +43,7 @@ def make_client(fail=False):
     svc = ChatService(Settings(), FakeRetriever(), llm_factory=lambda m: FakeLLM(fail),
                       info={"chunks": 1, "device": "cpu", "embedding_model": "test", "reranker": None,
                             "default_model": "qwen2.5:1.5b-instruct"})
-    return TestClient(create_app(lambda: svc))
+    return TestClient(create_app(lambda: svc), client=("127.0.0.1", 50000))
 
 
 def test_index_page_served():

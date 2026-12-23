@@ -1,8 +1,8 @@
 # U-PIG RAG – tìm nguồn dẫn chứng cho kết quả quét
 
-Khi máy chủ U-PIG thấy một trang web đáng nghi, nó hỏi dịch vụ này: "dấu hiệu này có tài liệu nào nói tới không?". Dịch vụ tìm trong kho tài liệu an ninh mạng, trích đúng một câu cho mỗi dấu hiệu, dịch sang tiếng Việt và gửi kèm link gốc. App hiện các câu đó trong phần **Giải thích kết quả**.
+RAG đọc bằng chứng XAI của lần quét v7, tạo truy vấn theo đặc điểm của trang rồi tìm tài liệu liên quan. App hiện câu trích, bản dịch và đường dẫn nguồn trong **Giải thích kết quả**.
 
-Dịch vụ này không chấm điểm và không quyết định trang nào lừa đảo. Nó cũng không nhận địa chỉ hay nội dung của trang đang quét.
+Điểm và kết luận do U-PIG cung cấp. RAG đọc kết quả đã lưu theo mã quét, không mở lại trang web. Phản hồi của máy chủ có thể chứa địa chỉ và nội dung trang. RAG chỉ đưa các số đo, mã dấu hiệu và từ khóa đã lọc vào bước tạo truy vấn cùng với chủ đề từ máy chủ.
 
 Ba phần của hệ thống:
 
@@ -60,7 +60,7 @@ ollama pull qwen2.5:3b-instruct
 ollama pull qwen2.5:1.5b-instruct
 ```
 
-Bản 3B dịch câu trích cho `/api/explain`. Bản 1.5B trả lời trên trang hỏi đáp.
+Bản 3B tạo truy vấn, dịch câu trích và giải thích bằng chứng cho `/api/explain`. Bản 1.5B trả lời trên trang hỏi đáp.
 
 ### 3. Tạo kho tài liệu
 
@@ -75,11 +75,13 @@ Lệnh đầu tải tài liệu, lệnh sau cắt thành đoạn và tạo chỉ
 
 ### 4. Chạy dịch vụ
 
+BEPBL6 bản mới gửi luôn dữ liệu quét trong yêu cầu (trường `scan`), nên RAG không cần gọi ngược về máy chủ. Chỉ khi máy chủ gửi riêng `case_id` mới cần đặt `UPIG_SCAN_BASE_URL` trong file `.env` ở thư mục gốc RAG. Giá trị là địa chỉ gốc của máy chủ chạy v7, không gồm `/api/v1`. Xem các biến trong `.env.example`. Nếu máy chủ yêu cầu khóa, dùng HTTPS và đặt thêm `UPIG_SCAN_API_KEY`.
+
 ```powershell
 python scripts/run_chat_demo.py --port 8001
 ```
 
-Mở <http://127.0.0.1:8001> để hỏi thử, ví dụ "Trang đăng nhập giả mạo đánh cắp mật khẩu như thế nào?". Lần đầu chạy sẽ tải thêm mô hình xếp hạng BGE reranker.
+Mở <http://127.0.0.1:8001> và dán mã `scan_id` 32 ký tự của lần quét đã hoàn tất có XAI vào ô chat. Trang demo hiện tóm tắt XAI, truy vấn thực tế, bằng chứng và câu trích nếu có. Nhập một câu hỏi thông thường để dùng chế độ hỏi đáp. Lần đầu chạy sẽ tải thêm mô hình xếp hạng BGE reranker.
 
 | Tuỳ chọn | Khi nào dùng |
 | --- | --- |
@@ -91,7 +93,7 @@ Không ghi `--port` thì dịch vụ chạy ở cổng 6969.
 
 ## Nối với máy chủ U-PIG
 
-Sửa `.env` của BEPBL6 rồi khởi động lại máy chủ:
+RAG dùng `UPIG_SCAN_BASE_URL` để đọc kết quả quét. Chiều ngược lại, để app nhận nguồn tự động, cấu hình hiện có của BEPBL6 phải trỏ đến đúng dịch vụ RAG đang chạy.
 
 | Dịch vụ RAG chạy ở | `RAG_EXPLAIN_URL` | `RAG_EXPLAIN_API_KEY` |
 | --- | --- | --- |
@@ -111,14 +113,21 @@ Kiểm tra bằng cách mở `<địa chỉ RAG>/api/health`. `ollama_ok` phải
 
 ## Kho tài liệu
 
-Chỉ mục tạo ngày 13/12/2026 có 605 đoạn, cắt từ 130 tài liệu:
+Chỉ mục tạo ngày 22/12/2026 có 722 đoạn, cắt từ 141 tài liệu. Năm nguồn đầu viết cho người dùng thường và được tìm trước; bốn nguồn kỹ thuật chỉ dùng khi chúng không có câu đủ liên quan:
 
-| Nguồn | Nội dung | Số đoạn |
-| --- | --- | --- |
-| OWASP | Hướng dẫn bảo mật web | 233 |
-| NIST | Tiêu chuẩn xác thực, thuật ngữ, cách nhận ra email lừa đảo | 195 |
-| MITRE ATT&CK | Kỹ thuật tấn công | 102 |
-| CAPEC | Mẫu tấn công | 75 |
+| Nguồn | Nội dung | Tài liệu | Số đoạn |
+| --- | --- | --- | --- |
+| FTC (Mỹ) | Nhận diện lừa đảo, mã xác thực, giả danh, việc cần làm khi bị lừa | 11 | 45 |
+| CFTC (Mỹ) | Lừa đảo qua ứng dụng nhắn tin | 1 | 3 |
+| Cẩm nang Việt Nam | Eximbank, Cục An toàn thông tin (08/2024), Bộ Công an và Google (2025): Zalo, OTP, trang giả, trình báo | 3 | 57 |
+| FCNB/CAFC (Canada) | Lừa đảo ví tiền số, cụm từ khôi phục | 1 | 3 |
+| ESMA (EU) | Lừa đảo tiền số, việc cần làm sau khi lộ ví | 1 | 9 |
+| OWASP | Hướng dẫn bảo mật web | 16 | 233 |
+| NIST | Tiêu chuẩn xác thực, thuật ngữ, cách nhận ra email lừa đảo | 22 | 195 |
+| MITRE ATT&CK | Kỹ thuật tấn công | 50 | 102 |
+| CAPEC | Mẫu tấn công | 36 | 75 |
+
+Hai cẩm nang của Cục An toàn thông tin và Bộ Công an là bản lưu trên trang của Sở Tư pháp Hà Tĩnh và Đại học Cần Thơ, vì không tải được từ trang của cơ quan phát hành. Các nguồn không phải của chính phủ Mỹ chỉ được trích câu ngắn kèm link gốc.
 
 Danh sách nguồn nằm trong `configs/sources.yaml`, cách cắt đoạn nằm trong `configs/rag.yaml`. Chi tiết từng nguồn, giấy phép và cách thêm tài liệu CISA bằng tay: [docs/KB_SOURCES.md](docs/KB_SOURCES.md).
 
@@ -147,15 +156,23 @@ Yêu cầu mẫu cho `/api/explain`, tối đa 8 câu, mỗi câu dài 3–300 k
 ```json
 {
   "schema_version": "upig-rag-request-v2",
-  "case_id": "demo",
+  "case_id": "0123456789abcdef0123456789abcdef",
   "language": "vi",
   "items": [
-    {"id": "S1", "query": "Fake login pages steal passwords"}
-  ]
+    {"id": "S1", "query": "Fake login pages steal passwords", "code": "credentials"}
+  ],
+  "scan": {"prediction": "PHISHING", "phishing_probability": 0.99, "threshold": 0.31, "xai": {"...": "..."}}
 }
 ```
 
-Mỗi phần tử `items` trong kết quả có câu gốc (`quote`), bản dịch (`vi`), tên tài liệu (`title`) và link (`url`). Dấu hiệu nào không có câu đủ liên quan thì bị bỏ qua. Bản dịch không đạt kiểm tra thì `vi` là `null`, chỉ còn câu gốc.
+Thay mã minh họa bằng mã thật. `code` là mã dấu hiệu của BEPBL6. Không có `code` thì RAG đoán dấu hiệu theo từ trong câu hỏi. `scan` là kết quả quét đã lược bớt (BEPBL6 không gửi địa chỉ trang, link hay nơi biểu mẫu gửi tới). Không có `scan` thì RAG đọc lần quét theo `case_id` từ `UPIG_SCAN_BASE_URL`. Có thể gửi riêng `{"case_id":"<scan_id>"}` để RAG tự tìm nguồn cho trang. Các ID như `S1` và `A1` được giữ để gắn nguồn đúng vị trí. Nếu yêu cầu có `scan` hoặc mã quét nhưng không đọc được XAI, RAG trả `NO_CONTEXT`, không tìm theo câu chung. Chỉ khi không có cả hai mới chuyển sang tra cứu thủ công theo `items`.
+
+Mỗi phần tử `items` trong kết quả có câu gốc (`quote`), bản dịch (`vi`), tên tài liệu (`title`), link (`url`) và `observed`: những gì lần quét ghi nhận trên chính trang này cho dấu hiệu đó, ví dụ `Trên trang này: nhắc tới mã OTP, ngân hàng; có 1 ô mật khẩu.`. Dòng này do code viết từ XAI, không qua LLM, nên hai trang cùng dấu hiệu vẫn khác nhau. `site_terms` là các từ của trang có trong câu trích. Dấu hiệu nào không có câu đủ liên quan thì bị bỏ qua. Bản dịch không đạt kiểm tra thì `vi` là `null`, chỉ còn câu gốc. BEPBL6 lấy câu trích, bản dịch, link và `observed`, rồi app hiện `observed` ngay dưới câu trích.
+
+Hai trường bổ sung chỉ xem ở RAG:
+
+- `queries` ghi câu thực tế gửi cho BGE-M3, mã bằng chứng, ID đích và cách tạo câu. `goal` là câu hỏi cố định của BEPBL6, `evidence` là câu hỏi đó cộng chi tiết của trang, `vi` là cùng câu hỏi bằng tiếng Việt để tìm trong cẩm nang Việt Nam, `llm` là câu Qwen viết lại (chỉ khi bật `EXPLAIN_REWRITE_QUERIES`).
+- `analysis` chứa dữ liệu XAI có dấu và tóm tắt kết quả. Các điểm Shapley, IG và mức điều chỉnh từ ảnh được giữ riêng.
 
 ## Khi gặp lỗi
 
@@ -175,9 +192,10 @@ Mỗi phần tử `items` trong kết quả có câu gốc (`quote`), bản dị
 
 ### Cách `/api/explain` hoạt động
 
-1. BGE-M3 mã hoá câu hỏi, Qdrant tìm theo cả nghĩa lẫn từ khoá, rồi gộp hai kết quả.
-2. BGE reranker chọn đoạn sát nhất, rồi chọn một câu trong đoạn đó. Không câu nào đạt ngưỡng thì không trả về.
-3. Qwen 3B chỉ dịch câu đã chọn. Bản dịch được kiểm tra ngôn ngữ, độ dài và độ khớp với câu gốc.
+1. RAG đọc XAI từ trường `scan` của yêu cầu. Không có thì gọi `GET /api/v1/scans/{case_id}` trên máy chủ đã cấu hình và kiểm tra mã, trạng thái và XAI. Không gọi đường dẫn chờ giải thích vì BE có thể đang chờ chính RAG trả lời.
+2. Với mỗi câu hỏi, RAG lấy bằng chứng của đúng dấu hiệu đó: từ khoá thấy trong phần trang của dấu hiệu (mã OTP, ngân hàng, Zalo, tên thương hiệu trong danh mục cục bộ) và các số đo liên quan (ô mật khẩu, biểu mẫu gửi sang máy chủ khác). Mỗi câu hỏi có ba truy vấn: câu hỏi cố định, câu hỏi đó cộng chi tiết của trang, và câu hỏi viết sẵn bằng tiếng Việt (`GOALS_VI`, `ADVICE_VI` trong `explain/context.py`) kèm từ của trang bằng tiếng Việt. Truy vấn tiếng Anh gần như không kéo được đoạn tiếng Việt lên. Mã nội bộ như `odd_tld` được đổi thành tiếng Anh thường dùng trong tài liệu trước khi tìm.
+3. Với từng truy vấn, BGE-M3 mã hoá cả vector ngữ nghĩa và từ khoá. Qdrant tìm theo hai vector, RRF gộp hai bảng xếp hạng. Một câu chỉ được xét nếu nhắc đúng chủ đề của dấu hiệu (ví dụ dấu hiệu Telegram thì câu phải có WhatsApp, Telegram, ứng dụng nhắn tin…; lời khuyên thì phải có hành động như báo cáo, đổi mật khẩu, liên hệ). BGE reranker đọc câu kèm tên tài liệu và mục, chấm với câu hỏi cố định (phải từ 0,5) và với câu hỏi có chi tiết trang. Câu tiếng Việt được chấm với câu hỏi tiếng Việt, vì reranker cho điểm cao hơn hẳn khi hai bên cùng ngôn ngữ (một câu về Zalo/OTT được 0,38 với câu hỏi tiếng Anh, 0,72 với câu hỏi tiếng Việt). Với tài liệu PDF, chữ bị ngắt dòng giữa câu được nối lại, dòng mục lục và mẩu câu bị cắt bị bỏ, và "mục" là tiêu đề cùng dòng dẫn ngay phía trên câu (ví dụ "nạn nhân cần phải:") thay cho "Pages 11-12". Câu chứa từ của trang được cộng điểm, nên hai trang cùng dấu hiệu có thể nhận câu khác nhau. Trang không có gì riêng thì vẫn nhận câu như bản cũ.
+4. Qwen dịch câu trích. RAG kiểm tra ngôn ngữ, độ dài và độ khớp với câu gốc. Dòng `observed` do code viết, không qua LLM.
 
 ### Cấu trúc
 
@@ -206,7 +224,10 @@ Các script `build_benign_url_list.py`, `benign_crawl_kaggle.ipynb` và `kaggle_
 | Biến | Mặc định | Ý nghĩa |
 | --- | --- | --- |
 | `RAG_API_KEY` | trống | Khoá cho máy khác gọi vào |
-| `EXPLAIN_LLM_MODEL` | `qwen2.5:3b-instruct` | Mô hình dịch câu trích |
+| `UPIG_SCAN_BASE_URL` | trống | Địa chỉ gốc của máy chủ U-PIG v7 |
+| `UPIG_SCAN_API_KEY` | trống | Khóa để RAG đọc lần quét nếu máy chủ yêu cầu |
+| `EXPLAIN_LLM_MODEL` | `qwen2.5:3b-instruct` | Mô hình dịch câu trích (và viết lại truy vấn nếu bật) |
+| `EXPLAIN_REWRITE_QUERIES` | `0` | `1` để Qwen viết lại truy vấn theo trang. Chậm hơn khoảng 8 giây, câu viết lại bị bỏ nếu làm mất từ của trang |
 | `LLM_MODEL` | `qwen2.5:1.5b-instruct` | Mô hình trả lời câu hỏi |
 | `OLLAMA_URL` | `http://localhost:11434` | Địa chỉ Ollama |
 | `QDRANT_URL` | trống | Để trống thì lưu chỉ mục trong `data/qdrant` |

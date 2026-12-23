@@ -82,6 +82,12 @@ class Settings:
     llm_timeout_s: float = 180.0
     report_language: str = "vi"              # vi | en
     llm_repair_attempts: int = 1
+    explain_llm_model: str = "qwen2.5:3b-instruct"
+    explain_rewrite_queries: bool = False    # let the LLM reword each page search (slower; refused if it drops details)
+    scan_base_url: str = ""
+    scan_api_key: str = field(default="", repr=False)
+    # Shared secret for calls from other machines (the U-PIG backend sends it as X-API-Key).
+    rag_api_key: str = field(default="", repr=False)
     # --- external brand lookup (reused from the U-PIG v3 backend) ---------------------------
     brand_lookup_enabled: bool = False
     brand_lookup_base_url: str = ""
@@ -154,6 +160,11 @@ class Settings:
             llm_timeout_s=float(e("LLM_TIMEOUT_S", 180)),
             report_language=e("REPORT_LANGUAGE", "vi"),
             llm_repair_attempts=max(0, int(e("LLM_REPAIR_ATTEMPTS", 1))),
+            explain_llm_model=e("EXPLAIN_LLM_MODEL", "qwen2.5:3b-instruct"),
+            explain_rewrite_queries=_bool("EXPLAIN_REWRITE_QUERIES", False),
+            scan_base_url=e("UPIG_SCAN_BASE_URL", "").strip().rstrip("/"),
+            scan_api_key=e("UPIG_SCAN_API_KEY", "").strip(),
+            rag_api_key=e("RAG_API_KEY", "").strip(),
             brand_lookup_enabled=_bool("BRAND_LOOKUP_ENABLED", False),
             brand_lookup_base_url=e("BRAND_LOOKUP_BASE_URL", "").strip(),
             brand_lookup_api_path=e("BRAND_LOOKUP_API_PATH", "").strip(),
