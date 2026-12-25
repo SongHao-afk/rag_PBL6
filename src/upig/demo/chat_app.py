@@ -23,6 +23,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from upig.explain import ExplainRequest, Explainer
+from upig.explain.signcheck import CheckRequest, check_signs
 from upig.llm.kb_qa import answer_question, result_to_dict
 from upig.llm.ollama import OllamaClient, OllamaError
 
@@ -71,6 +72,10 @@ class ChatService:
         explainer = Explainer(r.encoder, r.store, r.reranker, self.llm_factory, self.settings)
         with self._lock:
             return explainer.explain(req)
+
+    def check_signs(self, req: CheckRequest) -> dict:
+        # No lock: only Ollama works here, and it queues the calls itself.
+        return check_signs(req, self.llm_factory, self.settings.explain_llm_model)
 
     def close(self) -> None:
         if self._closer:
@@ -155,5 +160,15 @@ def create_app(service_factory: Callable[[], ChatService], api_key: str = "") ->
         """Sources for the signs of one U-PIG scan. LLM problems never fail the call: quotes stay untranslated."""
         svc: ChatService = app.state.service
         return svc.explain(req)
+
+    @app.post("/api/check-signs", dependencies=[Depends(remote_guard)])
+    def check(req: CheckRequest) -> dict:
+        """The backend's keyword signs read again by the LLM (upig.explain.signcheck). 503 when Ollama is down: the
+        backend then keeps the signs as they were."""
+        svc: ChatService = app.state.service
+        try:
+            return svc.check_signs(req)
+        except OllamaError as e:
+            raise HTTPException(503, f"Không gọi được LLM: {e}") from e
 
     return app
