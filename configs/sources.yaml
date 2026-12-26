@@ -118,14 +118,10 @@ cyber:
         title: "Cẩm nang Chung tay phòng, chống lừa đảo online (Bộ Công an và Google, 2025)"
         tags: [vietnam, scam_signs, otp, recovery]
 
-  # Crypto wallet advice for the public, added 2026-12-22 with the owner's approval.
-  - name: fcnb
-    type: web_seeds
-    enabled: true
-    doc_prefix: fcnb
-    license: "(c) Financial and Consumer Services Commission of New Brunswick (Canadian Anti-Fraud Centre bulletin); short quotes with a link to the original page"
-    seeds:
-      - {url: "https://fcnb.ca/en/news-alerts/cafc-bulletin-cryptocurrency-wallet-fraud", tags: [crypto, wallet]}
+  # fcnb (CAFC bulletin on crypto wallet fraud) was removed on 2026-12-26 at the owner's request: its "check website
+  # addresses" line was quoted under every benign scan with a link to a Canadian site. Do not add it back.
+  # Quotes that send the reader to another site, address or tool are also dropped at retrieval (ELSEWHERE in
+  # src/upig/explain/pipeline.py).
 
   - name: esma
     type: web_seeds

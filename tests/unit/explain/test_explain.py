@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from upig.config import Settings
 from upig.demo.chat_app import ChatService, create_app
 from upig.explain import ExplainRequest, Explainer
-from upig.explain.pipeline import check_translation, is_vietnamese, sentences
+from upig.explain.pipeline import ELSEWHERE, USER_SOURCES, check_translation, is_vietnamese, sentences
 from upig.llm.ollama import ChatResult, OllamaError
 from upig.rag.store import Hit
 
@@ -147,7 +147,7 @@ def test_one_translated_sentence_per_question_public_advice_first():
     assert items["S2"]["source"] == "capec" and items["S2"]["vi"].startswith("Trang lừa đảo")
     assert "S3" not in items and out["checks"][2] == {"id": "S3", "result": "không có câu trích đủ liên quan"}
     assert out["generator"] == "qwen2.5:3b-instruct"
-    public = {"ftc", "cftc", "cisa", "vn_guides", "fcnb", "esma"}
+    public = {"ftc", "cftc", "cisa", "vn_guides", "esma"}
     assert store.filters[:3] == [public, public, public] and {"owasp", "nist", "mitre_attack", "capec"} in store.filters
 
 
@@ -261,3 +261,30 @@ def test_each_sentence_is_scored_against_the_question_in_its_language():
                         [is_vietnamese(t) for t in read])
     assert scores == [0.1, 0.9]
     assert rr.calls == [("What to do if you paid a scammer", read[:1]), ("Nạn nhân cần làm gì khi bị lừa đảo", read[1:])]
+
+
+@pytest.mark.parametrize("sentence", [
+    "Go to IdentityTheft.gov to report it.",
+    "Report the phishing attempt to the FTC at ReportFraud.ftc.gov .",
+    "If you were scammed or think you saw a scam, tell the FTC right away.",
+    "Search online for the name of the company or program and words like scam or complaint.",
+    "Gửi cảnh báo về Trang cảnh báo an toàn thông tin Việt Nam tại địa chỉ canhbao.khonggianmang.vn.",
+    "Cài đặt các công cụ bảo mật, nhận diện lừa đảo để tránh bị chiếm quyền truy cập.",
+    "Visit https://example.org/check to verify the page.",
+])
+def test_quotes_never_send_the_reader_to_another_site(sentence):
+    assert ELSEWHERE.search(sentence)
+
+
+@pytest.mark.parametrize("sentence", [
+    "Report it to your bank or credit union immediately.",
+    "Never share your recovery phrase or private key with anyone.",
+    "Không nộp phí để nhận quà tặng hoặc tiền trúng thưởng từ người lạ.",
+    "Use ASP.NET Core Identity to store the password hashes.",
+])
+def test_ordinary_advice_is_still_quoted(sentence):
+    assert not ELSEWHERE.search(sentence)
+
+
+def test_the_canadian_bulletin_is_no_longer_a_source():
+    assert "fcnb" not in USER_SOURCES

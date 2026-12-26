@@ -113,14 +113,16 @@ Kiểm tra bằng cách mở `<địa chỉ RAG>/api/health`. `ollama_ok` phải
 
 ## Kho tài liệu
 
-Chỉ mục tạo ngày 22/12/2026 có 722 đoạn, cắt từ 141 tài liệu. Năm nguồn đầu viết cho người dùng thường và được tìm trước; bốn nguồn kỹ thuật chỉ dùng khi chúng không có câu đủ liên quan:
+Chỉ mục tạo ngày 22/12/2026, bỏ nguồn FCNB ngày 26/12/2026, có 719 đoạn, cắt từ 140 tài liệu. Bốn nguồn đầu viết cho người dùng thường và được tìm trước; bốn nguồn kỹ thuật chỉ dùng khi chúng không có câu đủ liên quan.
+
+Câu trích không bao giờ có địa chỉ web hay email, và không khuyên người đọc sang trang hay công cụ khác để kiểm tra hoặc báo cáo (vd. IdentityTheft.gov, ReportFraud.ftc.gov, "search online", công cụ quét). Bộ lọc là `ELSEWHERE` trong `src/upig/explain/pipeline.py`; nó loại khoảng 80 trên 5.670 câu của kho.
+
 
 | Nguồn | Nội dung | Tài liệu | Số đoạn |
 | --- | --- | --- | --- |
 | FTC (Mỹ) | Nhận diện lừa đảo, mã xác thực, giả danh, việc cần làm khi bị lừa | 11 | 45 |
 | CFTC (Mỹ) | Lừa đảo qua ứng dụng nhắn tin | 1 | 3 |
 | Cẩm nang Việt Nam | Eximbank, Cục An toàn thông tin (08/2024), Bộ Công an và Google (2025): Zalo, OTP, trang giả, trình báo | 3 | 57 |
-| FCNB/CAFC (Canada) | Lừa đảo ví tiền số, cụm từ khôi phục | 1 | 3 |
 | ESMA (EU) | Lừa đảo tiền số, việc cần làm sau khi lộ ví | 1 | 9 |
 | OWASP | Hướng dẫn bảo mật web | 16 | 233 |
 | NIST | Tiêu chuẩn xác thực, thuật ngữ, cách nhận ra email lừa đảo | 22 | 195 |

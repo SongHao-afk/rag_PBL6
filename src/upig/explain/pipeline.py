@@ -18,7 +18,7 @@ from upig.rag.fusion import reciprocal_rank_fusion
 
 REQUEST_SCHEMA = "upig-rag-request-v2"
 RESULT_SCHEMA = "upig-rag-explanation-v2"
-USER_SOURCES = ("ftc", "cftc", "cisa", "vn_guides", "fcnb", "esma")     # advice written for the public
+USER_SOURCES = ("ftc", "cftc", "cisa", "vn_guides", "esma")     # advice written for the public
 TECHNICAL_SOURCES = ("owasp", "nist", "mitre_attack", "capec")    # written for developers and analysts
 CANDIDATES = 20     # per query and vector type, before fusion
 RERANK_POOL = 6     # fused candidates the reranker reads per query
@@ -31,6 +31,15 @@ MATCH_MIN = 0.5     # a translation must score this against its sentence to be k
 SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ỹ\"'(`])")
 TECHNICAL_FRAGMENT = re.compile(r"^(?:\[(?:Explore|Experiment|Exploit)\]|\((?:Linux|Windows|macOS|Android|iOS)\)|"
                                 r"Techniques:|Behavioral chain:)|[→]", re.I)
+# A quote never sends the reader to another site, address or tool to check or report a page: the scan is that check.
+# Web and e-mail addresses (IdentityTheft.gov, ReportFraud.ftc.gov, canhbao.khonggianmang.vn...), foreign agencies to
+# report to, "search online", scanners and browser protection products.
+ELSEWHERE = re.compile(
+    r"https?://|\bwww\.|[\w.+-]+@[\w-]+\.[a-z]{2,}"
+    r"|\b(?!asp\.net\b)[\w-]+(?:\.[\w-]+)*\.(?:gov|com|org|net|edu|ca|vn|eu|info|io|uk|au|us)\b"
+    r"|\bIdentityTheft\b|\bReportFraud\b|\b(?:tell|report (?:it |them |this )?to) the (?:FTC|CFTC|SEC)\b"
+    r"|\bsearch online\b|\bchecker\b|\bscanner\b|Safe Browsing|Play Protect|VirusTotal"
+    r"|duyệt web an toàn|gửi cảnh báo về|công cụ (?:bảo mật|nhận diện|quét)", re.I)
 CJK = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
 VI_MARKS = re.compile(r"[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]", re.I)
 
@@ -200,7 +209,7 @@ class Explainer:
         for cid, _ in reciprocal_rank_fusion(rankings, k=self.settings.rrf_k)[:RERANK_POOL]:
             payload = payloads[cid]
             options = [s for s in sentences(payload.get("text", ""), pdf=payload.get("page_start") is not None)
-                       if s not in used
+                       if s not in used and not ELSEWHERE.search(s)
                        and (topic is None or topic.search(s))]
             # Cap the CPU cost per chunk and give several documents a chance to supply the quote.
             for sentence in sorted(options, key=lambda s: -len(words & (keywords(s) | _syllables(s))))[:4]:
